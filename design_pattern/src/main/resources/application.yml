@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: resilience-patterns-demo
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        register-health-indicator: true
+        sliding-window-size: 5
+        minimum-number-of-calls: 3
+        permitted-number-of-calls-in-half-open-state: 2
+        automatic-transition-from-open-to-half-open-enabled: true
+        wait-duration-in-open-state: 5s
+        failure-rate-threshold: 50
+        event-consumer-buffer-size: 10
+        record-exceptions:
+          - java.lang.RuntimeException
+    instances:
+      external-product-service:
+        base-config: default
+
+  bulkhead:
+    instances:
+      payment-processing:
+        max-concurrent-calls: 3
+        max-wait-duration: 10ms
